@@ -1,0 +1,49 @@
+---
+// 为每篇已发布手记生成独立页面，支持复制链接与连续阅读。
+import { render } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import Journal from '../../layouts/Journal.astro'
+import Icon from '../../components/Icon.astro'
+import { sections, type NotePage } from '../../models/journal'
+import { calendarDay, coverFor, edition, notePath } from '../../journal'
+import '../../styles/reading.css'
+
+/** 将手记文件名映射到路由，最后一篇接回第一篇，单篇时省略下一篇。 */
+export const getStaticPaths = (async () => {
+  // notes 为本次公开手记，note、index 分别为当前手记及其在目录中的位置。
+  const notes = await edition()
+  return notes.map((note, index) => ({
+    params: { id: note.id },
+    props: { note, next: notes.length > 1 ? notes[(index + 1) % notes.length] : undefined },
+  }))
+}) satisfies GetStaticPaths
+
+// note 和 next 为当前及下一篇，Content 为渲染后的正文，day 是发布日期。
+type Props = NotePage
+const { note, next } = Astro.props
+const { Content } = await render(note)
+const day = calendarDay(note)
+---
+<Journal title={note.data.title} active="手记" image={coverFor(note)} description={note.data.summary}>
+  <article class="page reading">
+    <div class="reading-bar">
+      <a href="/#notes"><Icon name="arrow-left" size={18} weight="bold"/>全部手记</a>
+      <button id="copy-link"><Icon name="link-simple" size={19} weight="bold"/>复制链接</button>
+    </div>
+    <div class="note-meta">
+      <span><Icon name={sections[note.data.category].icon} size={18} weight="bold"/>{note.data.category}</span>
+      <time datetime={day}>{day.replaceAll('-', '.')}</time>
+      {note.data.sample && <small>示例手记</small>}
+    </div>
+    <h1>{note.data.title}</h1>
+    <div class="note-art" transition:name={'art-' + note.id}>
+      <img src={coverFor(note)} alt="" width="632" height="404" fetchpriority="high" />
+    </div>
+    <div class="prose"><Content /></div>
+    {next && <a class="following" href={notePath(next)}>
+      <img src={coverFor(next)} alt="" width="96" height="76" loading="lazy" />
+      <span><small>下一篇</small>{next.data.title}</span>
+      <Icon name="arrow-right" weight="bold" />
+    </a>}
+  </article>
+</Journal>

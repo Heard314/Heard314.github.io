@@ -1,0 +1,12 @@
+---
+// 按名称在构建时读取 Phosphor 图标，只内联当前页面实际使用的矢量图形。
+import { readFileSync } from 'node:fs'
+
+// name 为图标名，size 为边长，weight 为画笔样式。
+interface Props { name: string; size?: number; weight?: 'bold' | 'regular' | 'fill' }
+const { name, size = 22, weight = 'regular' } = Astro.props
+// suffix 是库文件名的字重后缀，source 只读取已安装的本地图标。
+const suffix = weight === 'regular' ? '' : '-' + weight
+const source = readFileSync(`node_modules/@phosphor-icons/core/assets/${weight}/${name}${suffix}.svg`, 'utf8')
+---
+<span class="icon" aria-hidden="true" style={`width:${size}px;height:${size}px`} set:html={source} />

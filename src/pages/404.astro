@@ -1,0 +1,12 @@
+---
+// 为失效或尚未发布的链接提供返回手记目录的入口。
+import Journal from '../layouts/Journal.astro'
+import '../styles/reading.css'
+---
+<Journal title="没找到这篇手记" active="手记">
+  <section class="page lost">
+    <img src="/art/suitcase.webp" width="316" height="202" alt="行李箱里探出来一只黑猫" />
+    <h1>没找到这篇手记</h1>
+    <a class="archive-link" href="/#notes">回首页翻翻</a>
+  </section>
+</Journal>

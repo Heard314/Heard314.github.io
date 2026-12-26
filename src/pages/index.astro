@@ -1,0 +1,46 @@
+---
+// 首页展示手绘海岸、手记分类和按发布日期排序的封面画廊。
+import Journal from '../layouts/Journal.astro'
+import Coast from '../components/Coast.astro'
+import Icon from '../components/Icon.astro'
+import { categories, journalName, sections } from '../models/journal'
+import { calendarDay, coverFor, edition, notePath } from '../journal'
+import '../styles/coast.css'
+
+// notes 包含当前展示的正式手记或示例手记。filters 为可选分类和全部入口。
+const notes = await edition()
+const filters = ['全部', ...categories] as const
+---
+<Journal title={journalName} active="首页">
+  <Coast />
+  <section class="wrap shelf" id="notes" aria-labelledby="latest">
+    <div class="shelf-heading">
+      <h2 id="latest">最新手记<svg aria-hidden="true" viewBox="0 0 38 32"><path d="m6 21 4-14m5 16 11-14m-5 20 13-4" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" /></svg></h2>
+      <div class="filters" role="group" aria-label="手记分类">
+        {/* label 是该按钮的可见分类名称，全部按钮展示所有文章。 */}
+        {filters.map(label => <button type="button" data-section={label} aria-pressed={label === '全部' ? 'true' : 'false'}>
+          <Icon name={label === '全部' ? 'squares-four' : sections[label].icon} size={19} weight="bold" />{label}
+        </button>)}
+      </div>
+    </div>
+    <div class="covers" aria-live="polite">
+      {/* note 为当前卡片，index 用于优先加载首行图片。 */}
+      {notes.map((note, index) => <article class="cover" data-category={note.data.category}>
+        <a href={notePath(note)}>
+          <div class="cover-art" transition:name={'art-' + note.id}>
+            <img src={coverFor(note)} alt="" loading={index < 3 ? 'eager' : 'lazy'} width="632" height="404" />
+            <span class="sticker"><Icon name={sections[note.data.category].icon} size={16} weight="bold" />{note.data.category}</span>
+          </div>
+          <div class="cover-copy">
+            <time datetime={calendarDay(note)}>{calendarDay(note).replaceAll('-', '.')}</time>
+            {note.data.sample && <span class="sample">示例</span>}
+            <h3>{note.data.title}</h3>
+            <p>{note.data.summary}</p>
+          </div>
+        </a>
+      </article>)}
+      <p id="empty-section" hidden={notes.length > 0}>这里还没有手记，可以先看看其他分类。</p>
+    </div>
+    <a href="/archive/" class="archive-link">查看全部归档 <Icon name="arrow-right" weight="bold" size={18}/></a>
+  </section>
+</Journal>

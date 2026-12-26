@@ -1,0 +1,171 @@
+/* 站点共用的纸张配色、手写字、导航、手记画廊、搜索框和窄屏布局。 */
+@font-face{font-family:IsleBrush;src:url('/fonts/ma-shan-zheng.woff2') format('woff2');font-display:swap}
+@font-face{font-family:IsleLetter;src:url('/fonts/kalam.woff2') format('woff2');font-weight:700;font-display:swap}
+:root {
+  /* 纸面、正文、次要文字、分隔线、强调色、按钮背景、弹层和品牌黄色。 */
+  --paper:#fffdf7; --ink:#172d42; --muted:#586879; --line:#dadfdc;
+  --blue:#1764b0; --wash:#e7f2fb; --panel:#fff; --yellow:#ffdf73;
+  /* 正文宽度及手绘标题的回退字体。 */
+  --width:min(84%,1240px); --brush:IsleBrush,"STKaiti","KaiTi",cursive;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  color:var(--ink); background:var(--paper); color-scheme:light;
+  scroll-behavior:smooth;
+  -webkit-font-smoothing:antialiased;
+}
+:root[data-theme=night] {
+  color-scheme:dark; --paper:#101d30; --ink:#eef4ff; --muted:#adbfd7; --line:#31415a;
+  --blue:#95ceff; --wash:#213653; --panel:#172840;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ul,figure {margin:0}
+body {min-height:100dvh;display:flex;flex-direction:column}
+main {flex:1;min-width:0}
+img,svg {display:block;max-width:100%}
+a {color:inherit;text-decoration:none}
+button,input {font:inherit;color:inherit}
+button {border:none;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+a,button,input { -webkit-tap-highlight-color:transparent }
+button:active,.read:active {transform:scale(.97)}
+:focus-visible {outline:3px solid var(--blue);outline-offset:5px}
+.overlay :focus-visible,.hero :focus-visible {outline-color:var(--yellow)}
+[hidden],.night-only,:root[data-theme=night] .day-only,#menu-toggle,.sound-on,[aria-pressed=true] .sound-off {display:none!important}
+:root[data-theme=night] .night-only,[aria-pressed=true] .sound-on {display:flex!important}
+::selection {color:#132842;background:var(--yellow)}
+.wrap {width:var(--width);margin-inline:auto}
+.icon {display:inline-flex;flex:none;vertical-align:middle}
+.icon svg {width:100%;height:100%}
+.skip {position:fixed;top:-10rem;left:1rem;z-index:9;background:var(--panel);padding:12px 20px;border-radius:10px}
+.skip:focus {top:1rem}
+
+/* 内页使用纸色页眉，首页的导航直接排在天空上。 */
+.masthead {position:relative;z-index:3;border-bottom:1px solid var(--line)}
+.overlay {position:absolute;inset:0 0 auto;color:white;border:none;text-shadow:0 1px 5px #00346866}
+.mast-inner {max-width:1520px;width:89%;margin:auto;height:80px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.brand,.signature,.return,.archive-link,.utilities,.utilities button,.utilities button>span,nav,nav a,.filters,.filters button,.sticker,.search-box,.search-top,.foot {display:flex;align-items:center}
+.brand {justify-self:start;gap:9px;font:700 28px/1 IsleLetter,cursive;white-space:nowrap;letter-spacing:-1px;padding-top:4px}
+.brand img {margin-top:-6px;transition:transform .35s}
+.brand:hover img {transform:rotate(-11deg)}
+nav {gap:clamp(28px,3.5vw,60px)}
+nav a {min-height:44px;position:relative;justify-content:center;font-size:16px;font-weight:600;letter-spacing:.045em}
+nav a:after {content:"";position:absolute;bottom:0;width:106%;height:6px;border-radius:54% 37% 50% 20%;transform:rotate(-5deg) scaleX(0);transition:transform .25s;background:var(--blue)}
+.overlay nav a:after {background:var(--yellow)}
+nav a:hover:after,nav a[aria-current]:after {transform:rotate(-5deg) scaleX(1)}
+.utilities {justify-self:end;gap:6px}
+.utilities button,.search-top button {width:44px;height:44px;display:grid;place-content:center;border-radius:50%;transition:background .25s,transform .25s}
+.utilities button:hover,.search-top button:hover {background:var(--wash)}
+.overlay .utilities button {filter:drop-shadow(0 1px 3px #083c8380)}
+.overlay .utilities button:hover {background:#ffffff30}
+.utilities button>span {justify-content:center}
+#theme:hover {transform:rotate(18deg)}
+#sound[aria-pressed=true] {color:var(--blue)}
+.overlay #sound[aria-pressed=true] {color:var(--yellow)}
+
+/* 分类切换后由网格自动补位，不留空卡片。 */
+.shelf {padding-block:clamp(24px,2.4vw,42px) 76px;scroll-margin-top:8px}
+.shelf-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.shelf-heading h2 {font:400 clamp(34px,2.8vw,45px)/1.35 var(--brush);display:flex;align-items:flex-start;letter-spacing:.02em}
+.shelf-heading h2 svg {width:30px;color:#f9b633;transform:translate(3px,-4px)}
+.filters {gap:8px}
+.filters button {gap:7px;font-size:15px;font-weight:600;letter-spacing:.03em;justify-content:center;height:40px;padding-inline:18px;border-radius:50px;transition:background .2s,color .2s}
+.filters button:hover {background:var(--wash)}
+.filters button[aria-pressed=true] {color:#fff;background:#2167b6}
+:root[data-theme=night] .filters button[aria-pressed=true] {background:#a3d4ff;color:#102d4d}
+.covers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(20px,2vw,32px)}
+.cover a {display:block;border-radius:18px}
+.cover-art {position:relative;overflow:hidden;border-radius:18px;background:var(--wash);isolation:isolate}
+.cover-art img {width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;transition:transform .65s cubic-bezier(.2,.75,.3,1)}
+.sticker {position:absolute;left:16px;top:16px;border-radius:18px;gap:5px;padding:6px 12px;font-size:13px;font-weight:650;background:#fffef5f5;color:#194977;box-shadow:0 1px 5px #2336501a}
+[data-category=工作] .sticker {color:#77462a}
+[data-category=生活] .sticker {color:#23624d}
+.cover-copy {padding:17px 3px 0}
+.sample {font-size:13px;color:var(--muted);margin-left:12px}
+.cover-copy time,.result small {font:500 14px/1.6 system-ui,sans-serif;letter-spacing:.035em;color:var(--muted)}
+.cover h3 {font-size:clamp(19px,1.5vw,23px);letter-spacing:-.025em;line-height:1.55;margin:5px 0 9px;transition:color .25s}
+.cover p,#empty-section {color:var(--muted);font-size:15px;line-height:1.8}
+#empty-section {grid-column:1/-1;padding:60px 0;text-align:center}
+@media(hover:hover) {
+  .cover a:hover img {transform:scale(1.055)}
+  .cover a:hover h3 {color:var(--blue)}
+}
+.cover.reveal {animation:appear .42s ease-out both}
+@keyframes appear {from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:none}}
+.archive-link {margin:48px auto 0;width:fit-content;gap:10px;font-weight:600;border:1px solid var(--line);border-radius:50px;padding:13px 24px;transition:background .25s}
+.archive-link:hover {background:var(--wash)}
+.foot {gap:14px;color:var(--muted);padding-block:26px 34px;border-top:1px solid var(--line);font-size:14px}
+.signature {gap:8px;color:var(--ink);font:400 24px/1 var(--brush)}
+.return {margin-left:auto;gap:6px}
+.foot a:hover {color:var(--blue)}
+:root[data-theme=night] :is(.signature,.brand) img {filter:drop-shadow(0 0 1px #ffffff)}
+
+/* 原生对话框负责焦点和退出，结果区在短屏设备中独立滚动。 */
+body:has(dialog[open]) {overflow:hidden}
+.search {width:min(580px,92%);padding:22px 26px 30px;border:none;border-radius:22px;color:var(--ink);background:var(--paper);box-shadow:0 14px 80px #031f4340;margin:12dvh auto 0;max-height:78dvh}
+.search[open] {animation:appear .28s ease-out}
+.search::backdrop {background:#04183180;backdrop-filter:blur(5px)}
+.search-top {justify-content:space-between;margin-bottom:14px}
+.search-top h2 {font-size:23px}
+.search-box {gap:10px;border-radius:12px;background:var(--panel);padding:13px;border:1px solid var(--line)}
+.search-box:focus-within {border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.search-box input {width:100%;border:none;outline:none;background:none;min-width:0}
+.results {margin-top:14px;max-height:calc(78dvh - 182px);overflow-y:auto}
+.result {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 8px;border-radius:8px;line-height:1.6}
+.result small {flex:none;font-size:12px}
+.result:hover,.result:focus-visible {background:var(--wash);color:var(--blue);outline-offset:-2px}
+#no-matches {padding:30px 0;text-align:center;color:var(--muted)}
+.toast {position:fixed;bottom:6dvh;left:50%;translate:-50% 0;z-index:6;padding:12px 24px;border-radius:22px;background:var(--ink);color:var(--paper);width:max-content;max-width:92%;font-size:15px}
+
+@media(max-width:1100px){
+  :root {--width:88%}
+  .mast-inner {width:92%}
+  .brand {font-size:25px}
+  .utilities {gap:2px}
+  .filters button {padding-inline:14px}
+}
+@media(max-width:900px){
+  .covers {grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav {gap:20px}
+  nav a {font-size:15px}
+  .mast-inner {width:94%}
+  .utilities button {width:40px}
+}
+@media(max-width:767px){
+  :root {--width:89%}
+  .mast-inner {height:70px;display:flex;justify-content:space-between;width:92%}
+  .brand {font-size:23px;gap:6px}
+  .brand img {width:37px;height:auto}
+  #menu-toggle {display:grid!important}
+  .utilities {gap:0}
+  .utilities button {width:39px}
+  .utilities .icon {scale:.88}
+  nav {display:none;position:absolute;right:5%;top:64px;min-width:168px;padding:12px;border-radius:18px;background:var(--paper);color:var(--ink);text-shadow:none;box-shadow:0 12px 40px #051e4940}
+  nav.open {display:grid;gap:3px;animation:appear .18s ease-out}
+  nav a:after {display:none}
+  nav a[aria-current],nav a:hover {background:var(--wash);border-radius:10px}
+  .shelf-heading {align-items:flex-start;flex-direction:column;gap:16px;margin-bottom:20px}
+  .filters {gap:3px;justify-content:space-between;width:100%;max-width:420px}
+  .filters button {padding-inline:clamp(8px,3vw,16px);font-size:14px;gap:5px;height:38px}
+  .filters button .icon {scale:.94}
+  .shelf {padding:22px 0 54px}
+  .covers {row-gap:34px}
+  .cover-copy {padding-top:12px}
+  .cover h3 {font-size:20px;margin-top:2px}
+  .foot {font-size:12px;gap:8px;padding-block:22px}
+  .signature {font-size:19px;gap:4px}
+  .signature img {width:25px}
+  .return {gap:1px}
+  .result {display:grid;gap:4px}
+  .search {padding:16px 18px 24px}
+}
+@media(max-width:620px){.covers {grid-template-columns:1fr}}
+@media(max-width:360px){
+  .utilities button {width:34px}
+  .brand {font-size:20px}
+  .filters button {padding-inline:6px;gap:3px;white-space:nowrap}
+  .filters button .icon {width:16px!important}
+  .filters {gap:0}
+  .foot .signature img {display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  :root {scroll-behavior:auto}
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}

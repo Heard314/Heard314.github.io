@@ -1,0 +1,97 @@
+---
+// 提供各页面的标题、导航、全文搜索、主题、海浪声和页脚。
+import { ClientRouter } from 'astro:transitions'
+import Icon from '../components/Icon.astro'
+import { author, description as intro, journalName, navigation, type PageDetails } from '../models/journal'
+import { calendarDay, edition, notePath, searchText } from '../journal'
+import '../styles/journal.css'
+
+// title 为单页标题，active 为高亮栏目，description 和 image 用于分享预览。
+type Props = PageDetails
+const { title, active, description = intro, image = '/art/coast-day.webp' } = Astro.props
+// isHome 决定页眉是否覆盖插画，notes 是当前公开文章，fullTitle 用于浏览器标签。
+const isHome = active === '首页'
+const notes = await edition()
+const fullTitle = isHome ? journalName + ' · ' + author : title + ' · ' + journalName
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/isle-cat.svg" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:type" content={active === '手记' ? 'article' : 'website'} />
+    <link rel="preload" href="/fonts/ma-shan-zheng.woff2" as="font" type="font/woff2" crossorigin />
+    <ClientRouter />
+    <script is:inline>
+      // 在正文绘制前恢复读者选择，禁用本地存储时沿用系统偏好。
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('isle-theme')
+          || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day')
+      } catch {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+      }
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="skip">跳至正文</a>
+    <header class:list={['masthead', { overlay: isHome }]}>
+      <div class="mast-inner">
+        <a class="brand" href="/" aria-label="风屿手记首页">
+          <img src="/isle-cat.svg" width="46" height="43" alt="" />Heard's Isle
+        </a>
+        <nav aria-label="主导航" id="menu">
+          {/* link 是当前栏目，首页手记锚点与独立文章页共享高亮。 */}
+          {navigation.map(link => <a href={link.href} aria-current={link.title === active ? 'page' : undefined}>{link.title}</a>)}
+        </nav>
+        <div class="utilities">
+          <button id="open-search" type="button" aria-label="搜索手记" aria-haspopup="dialog" title="搜索手记（/）"><Icon name="magnifying-glass" size={25} weight="bold" /></button>
+          <button id="sound" type="button" aria-label="播放海浪声" title="播放海浪声" aria-pressed="false">
+            <span class="sound-off"><Icon name="speaker-slash" size={25} weight="bold" /></span>
+            <span class="sound-on"><Icon name="speaker-high" size={25} weight="bold" /></span>
+          </button>
+          <button id="theme" type="button" aria-label="切换昼夜" title="切换昼夜">
+            <span class="day-only"><Icon name="moon-stars" size={25} weight="bold" /></span>
+            <span class="night-only"><Icon name="sun" size={25} weight="bold" /></span>
+          </button>
+          <button id="menu-toggle" type="button" aria-label="展开导航" aria-controls="menu" aria-expanded="false"><Icon name="list" size={26} weight="bold" /></button>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot wrap">
+      <a href="/" class="signature"><img src="/isle-cat.svg" alt="" width="36" height="34" />{journalName}</a>
+      <span>© {new Date().getFullYear()} <a href={`https://github.com/${author}`}>{author}</a></span>
+      <a class="return" href="#main" aria-label="回到顶部">回到顶部 <Icon name="arrow-up" size={17} weight="bold" /></a>
+    </footer>
+    <dialog class="search" id="search" aria-labelledby="search-title">
+      <div class="search-top">
+        <h2 id="search-title">搜索手记</h2>
+        <button aria-label="关闭搜索" id="close-search"><Icon name="x" weight="bold" /></button>
+      </div>
+      <label class="search-box">
+        <Icon name="magnifying-glass" />
+        <input type="search" id="query" placeholder="输入标题、分类或正文关键词" autocomplete="off" aria-label="搜索关键词" />
+      </label>
+      <div class="results" aria-live="polite">
+        {/* note 对应一条可检索的文章链接。 */}
+        {notes.map(note => <a class="result" data-search={searchText(note)} href={notePath(note)}>
+          <span>{note.data.title}</span><small>{note.data.category} · {calendarDay(note)}</small>
+        </a>)}
+        <p id="no-matches" hidden>没找到相关手记。换个词试试，比如“代码”。</p>
+      </div>
+    </dialog>
+    <div class="toast" role="status" id="notice" hidden></div>
+    <script>
+      // 共用脚本仅加载一次，换页时重新绑定当前页面元素。
+      import '../scripts/reader'
+    </script>
+  </body>
+</html>

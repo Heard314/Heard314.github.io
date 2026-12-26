@@ -1,0 +1,26 @@
+---
+// 用站主确认过的兴趣与公开昵称介绍网站，示例说明根据当前手记自动显示。
+import Journal from '../layouts/Journal.astro'
+import Icon from '../components/Icon.astro'
+import { author } from '../models/journal'
+import { edition } from '../journal'
+import '../styles/reading.css'
+
+// showingSamples 表明当前公开内容为开站示例。
+const showingSamples = (await edition()).some(note => note.data.sample)
+---
+<Journal title="关于我" active="关于我">
+  <div class="page about">
+    <div class="portrait" role="img" aria-label="背着邮包的黑猫坐在崖边，远处是海和灯塔"></div>
+    <section>
+      <h1>关于我</h1>
+      <div class="prose">
+        <p>你好，我是 {author}。欢迎来风屿。</p>
+        <p>我在这里记下学编程时遇到的问题。哪段代码绕了弯，最后又是怎么想通的，都值得写下来。偶尔也聊聊工作，给刚过去的一周做个小结。</p>
+        <p>我喜欢自然风光，尤其喜欢油画里那种一笔一笔堆出来的云和海浪。于是有了这座岛，还有一只替我送信的黑猫。下次经过，记得点点它的邮包。</p>
+        {showingSamples && <p class="sample-note">小站刚开张，目前的文章是示例手记。故事里的经历都是虚构的。</p>}
+      </div>
+      <a class="github" href={`https://github.com/${author}`}><Icon name="github-logo" weight="fill" size={23}/>GitHub · {author}<Icon name="arrow-up-right" size={16} weight="bold"/></a>
+    </section>
+  </div>
+</Journal>

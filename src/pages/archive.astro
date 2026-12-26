@@ -1,0 +1,37 @@
+---
+// 沿用首页的手记顺序，按年份分组生成可直接访问的归档。
+import Journal from '../layouts/Journal.astro'
+import Icon from '../components/Icon.astro'
+import { calendarDay, coverFor, edition, notePath } from '../journal'
+import type { ArchiveGroup } from '../models/journal'
+import '../styles/reading.css'
+
+// groups 按年份保存目录，note 为当前手记，year 是对应的四位年份，last 为最近的组。
+const groups: ArchiveGroup[] = []
+for (const note of await edition()) {
+  const year = calendarDay(note).slice(0, 4)
+  const last = groups.at(-1)
+  if (last?.year === year) last.notes.push(note)
+  else groups.push({ year, notes: [note] })
+}
+---
+<Journal title="手记归档" active="归档">
+  <section class="page archive">
+    <h1>手记归档</h1>
+    {groups[0]?.notes[0]?.data.sample && <p class="archive-samples">这里收录的是开站示例手记。</p>}
+    {groups.length === 0 && <p>还没有可归档的手记。</p>}
+    {/* group 是一年的手记，note 按月日从近到远排列。 */}
+    {groups.map(group => <section class="year">
+      <h2>{group.year}</h2>
+      <div>
+        {group.notes.map(note => <a class="archive-row" href={notePath(note)}>
+          <time datetime={calendarDay(note)}>{calendarDay(note).slice(5).replace('-', '.')}</time>
+          <img src={coverFor(note)} width="80" height="58" alt="" loading="lazy" />
+          <span>{note.data.title}</span>
+          <small>{note.data.category}</small>
+          <Icon name="arrow-up-right" size={19} />
+        </a>)}
+      </div>
+    </section>)}
+  </section>
+</Journal>

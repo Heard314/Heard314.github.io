@@ -1,0 +1,6 @@
+{
+  // 对页面、浏览器脚本和手记字段使用同一套严格类型检查。
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", ".workshop"]
+}
