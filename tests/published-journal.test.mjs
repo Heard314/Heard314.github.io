@@ -24,6 +24,19 @@ function paths(page, selector) {
   return [...page.querySelectorAll(selector)].map(anchor => anchor.getAttribute('href'))
 }
 
+// 确认站名以真实文本供读屏读取，扉页可直接翻到手记目录。
+test('扉页、站点标题和插画目录一致', () => {
+  // name 是站主使用的完整拼写，entry 是封面下方的翻页链接。
+  const name = 'Exile‘s Echo'
+  const entry = home.querySelector('.enter')
+  assert.equal(home.title, name)
+  assert.equal(home.querySelector('h1').textContent.trim(), name)
+  assert.equal(home.querySelector('meta[property="og:title"]').getAttribute('content'), name)
+  assert.ok(home.querySelector('.meadow img[alt]').alt)
+  assert.equal(entry.getAttribute('href'), '#notes')
+  assert.equal(home.querySelectorAll('#notes .cover-art img').length, cards.length)
+})
+
 // 检查文章在首页、归档和搜索中的链接、日期顺序与唯一性。
 test('首页、归档和搜索公开同一批手记', () => {
   const articles = paths(home, '.cover a')
@@ -41,6 +54,7 @@ test('首页、归档和搜索公开同一批手记', () => {
     const route = card.getAttribute('href')
     const detail = readPage(join(decodeURIComponent(route), 'index.html'))
     assert.equal(detail.querySelector('h1').textContent, card.querySelector('h3').textContent)
+    assert.equal(detail.querySelector('.note-art img').src, card.querySelector('.cover-art img').src)
     assert.ok(detail.querySelector('.prose').textContent.trim(), route)
     assert.equal(Boolean(detail.querySelector('.note-meta small')), samples > 0)
     assert.equal(Boolean(detail.querySelector('.following')), articles.length > 1)

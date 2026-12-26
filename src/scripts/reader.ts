@@ -28,11 +28,11 @@ function describeTheme(): void {
 
 /** 先更新当前文档，存储不可用时仍允许本次会话切换。 */
 function toggleTheme(): void {
-  // root 记录主题，theme 指下一幅海岛插画的时间。
+  // root 记录主题，theme 为切换后的纸张配色。
   const root = document.documentElement
   const theme = root.dataset.theme === 'night' ? 'day' : 'night'
   root.dataset.theme = theme
-  try { localStorage.setItem('isle-theme', theme) } catch { /* 隐私模式仅保留当前文档的选择。 */ }
+  try { localStorage.setItem('echo-theme', theme) } catch { /* 隐私模式仅保留当前文档的选择。 */ }
   describeTheme()
 }
 
@@ -79,7 +79,23 @@ function bindSearch(): void {
   })
 }
 
-/** 绑定画廊筛选、随机阅读和猫咪的来信。 */
+/** 点击扉页时让蓝蝶飞一圈，结束或切换到减少动效时回到花旁。 */
+function bindButterfly(): void {
+  // trigger 是插图的键盘和点按入口，flight 只负责蝴蝶横向飞行。
+  const trigger = document.querySelector<HTMLButtonElement>('#flutter')
+  const flight = document.querySelector<HTMLElement>('.flight')
+  if (!trigger || !flight) return
+  // 同一时间只允许一趟飞行，重复点按不会让蓝蝶跳回起点。
+  trigger.addEventListener('click', () => flight.classList.add('flying'))
+  // event 可能来自内部翅膀，只有整趟飞行结束时才清理状态。
+  function land(event: AnimationEvent): void {
+    if (event.target === flight) flight!.classList.remove('flying')
+  }
+  flight.addEventListener('animationend', land)
+  flight.addEventListener('animationcancel', land)
+}
+
+/** 绑定手记筛选与随机阅读入口。 */
 function bindShelf(): void {
   // cards 为本次公开手记，filters 为分类按钮，random 为随便看看入口。
   const cards = [...document.querySelectorAll<HTMLElement>('[data-category]')]
@@ -103,17 +119,6 @@ function bindShelf(): void {
     const choice = cards[Math.floor(Math.random() * cards.length)]
     if (choice) void navigate(choice.querySelector('a')!.href)
   })
-  // cat 是画面中的邮差，letter 是气泡，messages 为小纸条，turn 记录下一条序号。
-  const cat = document.querySelector<HTMLButtonElement>('.postcat')!
-  const letter = document.querySelector<HTMLElement>('#letter')!
-  const messages = ['有一封信给你。今天也记得出门吹吹风。', '听，点一下右上角的喇叭，海就近了。', '灯塔亮起来的时候，海面上会多一条月光铺的小路。']
-  let turn = 0
-  // 再点一次将信收好，下次打开时换一张纸条。
-  cat.addEventListener('click', () => {
-    if (letter.hidden) letter.textContent = messages[turn++ % messages.length]
-    letter.hidden = !letter.hidden
-    cat.setAttribute('aria-expanded', String(!letter.hidden))
-  })
 }
 
 /** 复制文章永久链接，剪贴板被禁用时给出可手动复制的地址。 */
@@ -134,26 +139,33 @@ document.addEventListener('astro:before-swap', event => {
   document.querySelector<HTMLDialogElement>('#search')?.close()
 })
 
-// 初次加载及站内换页均重新获取本页元素，监听器随旧节点释放。
-document.addEventListener('astro:page-load', () => {
+// readyHeaders 按页面的页眉去重，已卸载的文档可由浏览器回收。
+const readyHeaders = new WeakSet<HTMLElement>()
+
+/** 首次加载和站内换页共用同一套绑定，避免重复响应按钮点击。 */
+function bindPage(): void {
+  // header 随页面一起替换，是本次初始化的唯一标记。
+  const header = document.querySelector<HTMLElement>('#top')
+  if (!header || readyHeaders.has(header)) return
+  readyHeaders.add(header)
   describeTheme()
   showPlayback()
   bindSearch()
   bindShelf()
+  bindButterfly()
   document.querySelector('#theme')!.addEventListener('click', toggleTheme)
   document.querySelector('#copy-link')?.addEventListener('click', copyLink)
   // 播放失败时提供明确反馈，用户仍可重试。
   document.querySelector('#sound')!.addEventListener('click', () => {
     void togglePlayback().catch(() => notify('海浪声播放失败，请检查浏览器的声音权限。'))
   })
-})
+}
+bindPage()
+document.addEventListener('astro:page-load', bindPage)
 
 // 全站仅绑定一次按键。event 表示当前键盘事件，修饰键与文本输入保留原生行为。
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    showMenu(false)
-    document.querySelector<HTMLButtonElement>('.postcat[aria-expanded=true]')?.click()
-  }
+  if (event.key === 'Escape') showMenu(false)
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
   if (event.target instanceof HTMLElement && event.target.matches('input,textarea,[contenteditable=true]')) return
   event.preventDefault()
@@ -166,5 +178,4 @@ document.addEventListener('click', event => {
   // toggle 是实际命中的菜单按钮，点其他位置时不存在。
   const toggle = event.target.closest('#menu-toggle')
   showMenu(Boolean(toggle && toggle.getAttribute('aria-expanded') !== 'true'))
-  if (!event.target.closest('.postcat')) document.querySelector<HTMLButtonElement>('.postcat[aria-expanded=true]')?.click()
 })

@@ -3,9 +3,9 @@ import { z } from 'astro/zod'
 
 // 分类、默认封面与图标顺序一起决定首页筛选栏的显示。
 export const sections = {
-  学习: { icon: 'book-open', cover: '/art/sketchbook.webp' },
-  工作: { icon: 'briefcase', cover: '/art/studio.webp' },
-  生活: { icon: 'coffee', cover: '/art/bicycle.webp' },
+  学习: { icon: 'butterfly', cover: '/art/swallowtail.webp' },
+  工作: { icon: 'bird', cover: '/art/robin.webp' },
+  生活: { icon: 'leaf', cover: '/art/wild-strawberry.webp' },
 } as const
 export type Section = keyof typeof sections
 export const categories = Object.keys(sections) as Section[]
@@ -36,8 +36,8 @@ export type ArchiveGroup = { year: string; notes: Note[] }
 
 // 公开署名沿用 GitHub 昵称，简介仅列举站主愿意分享的主题。
 export const author = 'Heard314'
-export const journalName = '风屿手记'
-export const description = '在风屿写下编程学习笔记、工作随想和生活小结。'
+export const journalName = 'Exile‘s Echo'
+export const description = 'Heard314 的个人手记，写学编程时遇到的问题、工作中的小发现和生活小结。'
 export const navigation: NavigationLink[] = [
   { title: '首页', href: '/' }, { title: '手记', href: '/#notes' },
   { title: '归档', href: '/archive/' }, { title: '关于我', href: '/about/' },

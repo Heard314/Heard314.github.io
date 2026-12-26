@@ -1,0 +1,120 @@
+/* 扉页围绕鹿的视线安放蓝蝶，目录直接展示每篇手记的独立插画。 */
+.frontispiece {
+  min-height:calc(100svh - var(--header-height));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 0 5svh;
+}
+.frontispiece h1 {width:min(56svh,58vw,620px);margin:0 0 1svh;line-height:1}
+.frontispiece .lettering {width:100%;height:auto;animation:ink-in .9s cubic-bezier(.2,.65,.35,1) both}
+.meadow {position:relative;container-type:inline-size;width:min(92svh,82%,1010px)}
+.fawn {width:100%;height:auto;animation:unfold .85s cubic-bezier(.24,.55,.17,1) both}
+.flight {position:absolute;left:11%;top:2%;width:9.5%;aspect-ratio:1;pointer-events:none}
+.swallowtail {display:block;width:100%;height:100%;animation:float-over-poppies 6.6s ease-in-out infinite}
+#flutter {position:absolute;inset:0;width:100%;height:100%;border-radius:45%}
+#flutter:focus-visible {outline-offset:1px}
+@media(prefers-reduced-motion:reduce) {#flutter {display:none}}
+.wings {display:flex;width:100%;height:100%;perspective:230px;transform:rotate(-22deg);transition:transform .9s}
+.wings span {
+  width:50%;height:100%;background:url('/art/swallowtail.webp') left center/200% 100% no-repeat;
+  transform-origin:right;animation:left-wing .98s ease-in-out infinite;
+}
+.wings span+span {background-position:right center;transform-origin:left;animation-name:right-wing}
+@media(hover:hover) {.meadow:hover .flight:not(.flying) .wings {transform:translate(-36%,-23%) rotate(14deg)}}
+/* 横向和纵向错开转折点，蓝蝶绕过鹿脸，掠过雏菊再飞回原处。 */
+.flight.flying {animation:across-meadow 4s ease-in-out}
+.flight.flying .swallowtail {animation:over-daisies 4s ease-in-out}
+@keyframes across-meadow {
+  0%,100% {transform:translateX(0)}
+  16% {transform:translateX(-9cqw)}
+  66% {transform:translateX(66cqw)}
+}
+@keyframes over-daisies {
+  0%,100% {transform:translateY(0) rotate(0)}
+  12% {transform:translateY(4cqw) rotate(-60deg)}
+  29% {transform:translateY(31cqw) rotate(96deg)}
+  42% {transform:translateY(41cqw) rotate(105deg)}
+  56% {transform:translateY(29cqw) rotate(73deg)}
+  70% {transform:translateY(9cqw) rotate(5deg)}
+  87% {transform:translateY(-2cqw) rotate(-45deg)}
+}
+.enter {
+  position:relative;display:flex;align-items:center;justify-content:center;
+  font:400 clamp(24px,3.4svh,34px)/1 var(--brush);letter-spacing:.08em;
+  padding:.3em 0 .9em;margin-top:2svh;transform:rotate(-4deg);
+}
+.enter svg {position:absolute;left:-7%;top:0;width:158%;height:100%;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.enter svg path {transition:transform .28s}
+.enter:hover {color:var(--accent)}
+.enter:hover svg path:first-child {transform:scaleX(1.08)}
+.enter:hover svg path+path {transform:translateY(5px)}
+
+@keyframes ink-in {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+@keyframes unfold {from {opacity:.1;translate:0 12px} to {opacity:1;translate:0 0}}
+@keyframes float-over-poppies {
+  0%,100% {transform:translate(-10%,10%) rotate(-6deg)}
+  28% {transform:translate(13%,32%) rotate(8deg)}
+  53% {transform:translate(3%,-9%) rotate(-5deg)}
+  78% {transform:translate(-38%,1%) rotate(-15deg)}
+}
+@keyframes left-wing {0%,52%,100% {transform:rotateY(-8deg)} 29% {transform:rotateY(-52deg)} 78% {transform:rotateY(-34deg)}}
+@keyframes right-wing {0%,52%,100% {transform:rotateY(8deg)} 29% {transform:rotateY(52deg)} 78% {transform:rotateY(34deg)}}
+
+/* 目录省去卡片边框，让花草和鸟兽直接落在纸上。 */
+.shelf {min-height:85svh;padding-block:clamp(42px,7svh,90px) clamp(60px,8vw,120px);max-width:1090px}
+.shelf-heading {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}
+.shelf-heading h2 {font:400 clamp(32px,3.2vw,44px)/1.3 var(--brush);transform:rotate(-3deg);width:fit-content}
+.filters,#shuffle {display:flex;align-items:center}
+.filters {gap:clamp(12px,2.5vw,42px)}
+.filters button,#shuffle {position:relative;min-height:44px;font:400 22px/1.4 var(--brush)}
+.filters button {padding-inline:5px}
+.filters button[aria-pressed=true],.filters button:hover,#shuffle:hover,.cover a:hover h3 {color:var(--accent)}
+.filters button[aria-pressed=true]::after {
+  content:"";position:absolute;inset:auto 3px 1px;height:6px;
+  transform:rotate(-5deg);border-top:3px solid var(--accent);border-radius:50%;
+}
+#shuffle {justify-self:end;gap:9px;font-size:20px}
+#shuffle .icon {transition:transform .45s}
+#shuffle:hover .icon {transform:rotate(-22deg)}
+.covers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 4%;margin-top:clamp(30px,4vw,60px);text-align:center}
+.cover {min-width:0}
+.cover a {display:flex;flex-direction:column;align-items:center}
+.cover-art {width:100%;display:flex;justify-content:center}
+.cover-art img {width:100%;height:clamp(150px,15vw,200px);object-fit:contain;transition:transform .48s cubic-bezier(.25,.9,.4,1.4)}
+.cover a:hover .cover-art img,.cover a:focus-visible .cover-art img {transform:rotate(-5deg) translateY(-5px) scale(1.055)}
+.cover:nth-child(even) a:hover .cover-art img {transform:rotate(5deg) translateY(-5px) scale(1.055)}
+.cover h3 {max-width:14em;margin:12px auto 8px;font:400 clamp(22px,1.75vw,26px)/1.42 var(--brush);text-wrap:balance;overflow-wrap:anywhere}
+.cover-byline {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted)}
+.cover-byline time {font:italic 15px/1.4 Georgia,serif;letter-spacing:.03em}
+.sample {color:var(--accent)}
+.cover.reveal {animation:unfold .45s both}
+#empty-section {grid-column:1/-1;padding-block:72px;color:var(--muted)}
+.shelf .archive-link {margin-top:64px}
+
+@media(max-width:960px) {
+  .covers {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6%}
+  .shelf-heading h2 {font-size:31px}
+  .filters {gap:12px}
+  .filters button,#shuffle {font-size:19px}
+}
+@media(max-aspect-ratio:4/5) {
+  .frontispiece {padding-bottom:9svh}
+  .frontispiece h1 {width:min(77vw,550px);margin-bottom:4svh}
+  .meadow {width:min(100%,850px)}
+  .flight {top:-4%;left:10%;width:12%}
+  @media(hover:hover) {.meadow:hover .flight:not(.flying) .wings {transform:rotate(10deg)}}
+  .enter {margin-top:5svh;font-size:26px}
+}
+@media(max-width:740px) {
+  .shelf-heading {grid-template-columns:1fr auto;gap:18px 0}
+  .filters {grid-column:1/-1;grid-row:2;justify-content:space-around;gap:8px;border-block:1px dashed var(--line);padding:4px 0}
+  .filters button {font-size:21px}
+  .covers {gap:40px 5%}
+  .cover-art img {height:clamp(118px,31vw,172px)}
+  .cover h3 {margin-top:8px;font-size:20px}
+  .cover-byline {gap:4px 7px;font-size:12px}
+  .cover-byline time {font-size:13px}
+}
+@media(max-width:370px) {
+  .covers {grid-template-columns:1fr}
+  .cover-art img {height:166px}
+}

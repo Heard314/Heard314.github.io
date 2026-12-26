@@ -1,46 +1,63 @@
 ---
-// 首页展示手绘海岸、手记分类和按发布日期排序的封面画廊。
+// 首页用林间小鹿作扉页，下方的手绘目录按日期排列，可按分类筛选。
 import Journal from '../layouts/Journal.astro'
-import Coast from '../components/Coast.astro'
 import Icon from '../components/Icon.astro'
-import { categories, journalName, sections } from '../models/journal'
+import { categories, journalName } from '../models/journal'
 import { calendarDay, coverFor, edition, notePath } from '../journal'
-import '../styles/coast.css'
+import '../styles/meadow.css'
 
-// notes 包含当前展示的正式手记或示例手记。filters 为可选分类和全部入口。
+// notes 为当前公开的手记，filters 对应目录的分类按钮。
 const notes = await edition()
 const filters = ['全部', ...categories] as const
 ---
 <Journal title={journalName} active="首页">
-  <Coast />
+  <section class="frontispiece" aria-labelledby="title">
+    <h1 id="title"><span class="visually-hidden">{journalName}</span>
+      <img class="lettering" src="/art/echo-lettering.webp" width="1100" height="367" alt="" fetchpriority="high" />
+    </h1>
+    <div class="meadow">
+      <img src="/art/fawn-in-bloom.webp" class="fawn" width="1536" height="853" alt="小鹿卧在虞美人和野草莓之间，抬头望着一只蓝蝴蝶" fetchpriority="high" />
+      <span class="flight" aria-hidden="true">
+        <span class="swallowtail">
+          <span class="wings"><span></span><span></span></span>
+        </span>
+      </span>
+      <button id="flutter" type="button" aria-label="让蓝蝴蝶绕花丛飞一圈"></button>
+    </div>
+    <a class="enter" href="#notes">
+      翻开手记
+      <svg aria-hidden="true" viewBox="0 0 166 56" fill="none">
+        <path d="M5 37Q50 29 107 34M15 40Q58 34 84 36"/>
+        <path d="M119 9C145 5 152 27 134 46M131 32l2 16 14-7"/>
+      </svg>
+    </a>
+  </section>
   <section class="wrap shelf" id="notes" aria-labelledby="latest">
     <div class="shelf-heading">
-      <h2 id="latest">最新手记<svg aria-hidden="true" viewBox="0 0 38 32"><path d="m6 21 4-14m5 16 11-14m-5 20 13-4" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" /></svg></h2>
+      <h2 id="latest">手记目录</h2>
       <div class="filters" role="group" aria-label="手记分类">
-        {/* label 是该按钮的可见分类名称，全部按钮展示所有文章。 */}
-        {filters.map(label => <button type="button" data-section={label} aria-pressed={label === '全部' ? 'true' : 'false'}>
-          <Icon name={label === '全部' ? 'squares-four' : sections[label].icon} size={19} weight="bold" />{label}
-        </button>)}
+        {/* label 是按钮的可见分类名，全部按钮展示所有文章。 */}
+        {filters.map(label => <button type="button" data-section={label} aria-pressed={label === '全部' ? 'true' : 'false'}>{label}</button>)}
       </div>
+      <button type="button" id="shuffle"><Icon name="shuffle" size={21} />随便翻翻</button>
     </div>
     <div class="covers" aria-live="polite">
-      {/* note 为当前卡片，index 用于优先加载首行图片。 */}
-      {notes.map((note, index) => <article class="cover" data-category={note.data.category}>
-        <a href={notePath(note)}>
+      {/* note 为单篇手记，封面与正文之间共享同名过渡。 */}
+      {notes.map(note => <article class="cover" data-category={note.data.category}>
+        <a href={notePath(note)} title={note.data.summary}>
           <div class="cover-art" transition:name={'art-' + note.id}>
-            <img src={coverFor(note)} alt="" loading={index < 3 ? 'eager' : 'lazy'} width="632" height="404" />
-            <span class="sticker"><Icon name={sections[note.data.category].icon} size={16} weight="bold" />{note.data.category}</span>
+            <img src={coverFor(note)} alt="" loading="lazy" width="260" height="208" />
           </div>
-          <div class="cover-copy">
+          <h3>{note.data.title}</h3>
+          <div class="cover-byline">
+            <span>{note.data.category}</span>
             <time datetime={calendarDay(note)}>{calendarDay(note).replaceAll('-', '.')}</time>
             {note.data.sample && <span class="sample">示例</span>}
-            <h3>{note.data.title}</h3>
-            <p>{note.data.summary}</p>
           </div>
         </a>
       </article>)}
       <p id="empty-section" hidden={notes.length > 0}>这里还没有手记，可以先看看其他分类。</p>
     </div>
-    <a href="/archive/" class="archive-link">查看全部归档 <Icon name="arrow-right" weight="bold" size={18}/></a>
+    <a href="/archive/" class="archive-link">查看全部归档 <Icon name="arrow-right" size={19}/></a>
   </section>
 </Journal>

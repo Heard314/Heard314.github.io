@@ -1,0 +1,8 @@
+<!-- 用可平铺的浅色纤维为方格纸添加细微的纸面颗粒。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="174" viewBox="0 0 174 174">
+  <filter id="fiber" height="100%" width="100%" x="0" y="0" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".68 .84" numOctaves="3" seed="18" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <path fill="#fff" d="M0 0H174V174H0Z" filter="url(#fiber)"/>
+</svg>

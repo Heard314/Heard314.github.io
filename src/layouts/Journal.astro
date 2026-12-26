@@ -8,11 +8,11 @@ import '../styles/journal.css'
 
 // title 为单页标题，active 为高亮栏目，description 和 image 用于分享预览。
 type Props = PageDetails
-const { title, active, description = intro, image = '/art/coast-day.webp' } = Astro.props
-// isHome 决定页眉是否覆盖插画，notes 是当前公开文章，fullTitle 用于浏览器标签。
+const { title, active, description = intro, image = '/art/fawn-in-bloom.webp' } = Astro.props
+// isHome 决定页眉是否展示手写站名，notes 是当前公开文章，fullTitle 用于浏览器标签。
 const isHome = active === '首页'
 const notes = await edition()
-const fullTitle = isHome ? journalName + ' · ' + author : title + ' · ' + journalName
+const fullTitle = isHome ? journalName : title + ' · ' + journalName
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -22,44 +22,57 @@ const fullTitle = isHome ? journalName + ' · ' + author : title + ' · ' + jour
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="icon" href="/isle-cat.svg" />
+    <link rel="icon" href="/strawberry.png" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta property="og:type" content={active === '手记' ? 'article' : 'website'} />
-    <link rel="preload" href="/fonts/ma-shan-zheng.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/garden-brush.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline>
+      /* 字体由手记集合生成，使用静态路由与预加载共用地址。 */
+      @font-face {
+        font-family: GardenBrush;
+        src: url('/fonts/garden-brush.woff2') format('woff2');
+        font-display: swap;
+      }
+    </style>
     <ClientRouter />
     <script is:inline>
-      // 在正文绘制前恢复读者选择，禁用本地存储时沿用系统偏好。
+      // 默认用浅色纸张，在首次绘制前恢复读者主动选择的夜间配色。
       try {
-        document.documentElement.dataset.theme = localStorage.getItem('isle-theme')
-          || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day')
+        document.documentElement.dataset.theme = localStorage.getItem('echo-theme') === 'night' ? 'night' : 'day'
       } catch {
-        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+        document.documentElement.dataset.theme = 'day'
       }
     </script>
     <slot name="head" />
   </head>
   <body>
     <a href="#main" class="skip">跳至正文</a>
-    <header class:list={['masthead', { overlay: isHome }]}>
+    <header class="masthead" id="top">
       <div class="mast-inner">
-        <a class="brand" href="/" aria-label="风屿手记首页">
-          <img src="/isle-cat.svg" width="46" height="43" alt="" />Heard's Isle
+        <a class="brand" href="/" aria-label={journalName + ' 首页'}>
+          <img class="sprig" src="/strawberry.png" width="66" height="66" alt="" />
+          {!isHome && <img class="lettering" src="/art/echo-lettering.webp" alt="" width="138" height="46" />}
         </a>
         <nav aria-label="主导航" id="menu">
           {/* link 是当前栏目，首页手记锚点与独立文章页共享高亮。 */}
-          {navigation.map(link => <a href={link.href} aria-current={link.title === active ? 'page' : undefined}>{link.title}</a>)}
+          {navigation.map(link => <a href={link.href} aria-current={link.title === active ? 'page' : undefined}>
+            {link.title}
+            <svg class="pencil" aria-hidden="true" viewBox="0 0 100 48" preserveAspectRatio="none">
+              <path d="M72 5C48 1 7 6 4 26S61 49 87 34C109 21 84 3 41 5"/>
+            </svg>
+          </a>)}
         </nav>
         <div class="utilities">
-          <button id="open-search" type="button" aria-label="搜索手记" aria-haspopup="dialog" title="搜索手记（/）"><Icon name="magnifying-glass" size={25} weight="bold" /></button>
+          <button id="open-search" type="button" aria-label="搜索手记" aria-haspopup="dialog" title="搜索手记（/）"><Icon name="magnifying-glass" size={24} /></button>
           <button id="sound" type="button" aria-label="播放海浪声" title="播放海浪声" aria-pressed="false">
-            <span class="sound-off"><Icon name="speaker-slash" size={25} weight="bold" /></span>
-            <span class="sound-on"><Icon name="speaker-high" size={25} weight="bold" /></span>
+            <span class="sound-off"><Icon name="music-notes" size={25} /></span>
+            <span class="sound-on"><Icon name="music-notes" size={25} weight="fill" /></span>
           </button>
           <button id="theme" type="button" aria-label="切换昼夜" title="切换昼夜">
-            <span class="day-only"><Icon name="moon-stars" size={25} weight="bold" /></span>
-            <span class="night-only"><Icon name="sun" size={25} weight="bold" /></span>
+            <span class="day-only"><Icon name="moon-stars" size={24} /></span>
+            <span class="night-only"><Icon name="sun" size={24} /></span>
           </button>
           <button id="menu-toggle" type="button" aria-label="展开导航" aria-controls="menu" aria-expanded="false"><Icon name="list" size={26} weight="bold" /></button>
         </div>
@@ -67,9 +80,9 @@ const fullTitle = isHome ? journalName + ' · ' + author : title + ' · ' + jour
     </header>
     <main id="main"><slot /></main>
     <footer class="foot wrap">
-      <a href="/" class="signature"><img src="/isle-cat.svg" alt="" width="36" height="34" />{journalName}</a>
+      <a href="/" class="signature"><img class="lettering" src="/art/echo-lettering.webp" alt={journalName} width="138" height="46" /></a>
       <span>© {new Date().getFullYear()} <a href={`https://github.com/${author}`}>{author}</a></span>
-      <a class="return" href="#main" aria-label="回到顶部">回到顶部 <Icon name="arrow-up" size={17} weight="bold" /></a>
+      <a class="return" href="#top" aria-label="回到顶部">回到顶部 <Icon name="arrow-up" size={17} weight="bold" /></a>
     </footer>
     <dialog class="search" id="search" aria-labelledby="search-title">
       <div class="search-top">

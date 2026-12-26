@@ -129,6 +129,6 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
-# 海岛手记的本地构建缓存和素材工作目录
+# 手记的本地构建缓存和素材工作目录
 .astro/
 .workshop/

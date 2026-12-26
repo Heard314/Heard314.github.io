@@ -1,8 +1,0 @@
-<!-- 手撕纸边的起伏轮廓与纤维毛边，作为海岸画面下方的透明蒙版。 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="50" viewBox="0 0 1600 50" preserveAspectRatio="none">
-  <filter id="paper" x="-5%" width="110%" y="-50%" height="200%">
-    <feTurbulence type="fractalNoise" baseFrequency=".075 .16" numOctaves="5" result="fiber" seed="14"/>
-    <feDisplacementMap in="SourceGraphic" in2="fiber" scale="19" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <path fill="#fff" filter="url(#paper)" d="M-20 15 32 14 70 21 143 19 200 24 263 24 307 31 334 29 397 25 438 25 480 21 550 26 596 24 660 17 739 17 797 22 873 23 940 18 974 20 1050 16 1090 20 1142 18 1216 22 1276 20 1324 22 1383 16 1434 18 1540 10 1620 13V80H-20Z"/>
-</svg>

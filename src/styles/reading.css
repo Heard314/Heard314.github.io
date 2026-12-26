@@ -5,21 +5,22 @@
 .reading-bar,.reading-bar a,.reading-bar button,.note-meta,.note-meta span,.following,.github {display:flex;align-items:center;gap:8px}
 .reading-bar {justify-content:space-between;margin-bottom:46px;color:var(--muted);font-size:15px}
 .reading-bar>* {min-height:40px}
-.reading-bar a:hover,.reading-bar button:hover,.following:hover,.archive-row:hover,.github:hover {color:var(--blue)}
+.reading-bar a:hover,.reading-bar button:hover,.following:hover,.archive-row:hover,.github:hover {color:var(--accent)}
 .note-meta {gap:18px;font-size:14px;color:var(--muted)}
-.note-meta span {font-weight:600;color:var(--blue)}
+.note-meta span {font-weight:600;color:var(--accent)}
 .note-meta small {font-size:13px;padding:3px 9px;border-radius:6px;background:var(--wash)}
 .reading h1 {font:700 clamp(28px,3.1vw,42px)/1.45 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:-.03em;margin:12px 0 28px;overflow-wrap:anywhere}
-.note-art,.note-art img {border-radius:18px}
-.note-art img {object-fit:cover;aspect-ratio:2.22;width:100%;height:auto}
+.note-art {margin:24px auto;width:min(76%,370px)}
+.note-art img {object-fit:contain;width:100%;height:clamp(158px,26svh,250px)}
 .prose {font-size:18px;line-height:2;letter-spacing:.022em;margin-top:38px;overflow-wrap:anywhere}
+.reading .prose {background:color-mix(in srgb,var(--paper) 78%,transparent);box-shadow:0 0 26px 18px color-mix(in srgb,var(--paper) 78%,transparent);display:flow-root}
 .prose :is(p,ul,ol,blockquote,pre,table) {margin:1.2em 0}
 .prose img {height:auto;display:block;margin:auto;border-radius:14px}
 .prose h2,.prose h3 {margin:1.6em 0 .7em;line-height:1.5;letter-spacing:0}
 .prose h2 {font-size:1.4em}
 .prose h3 {font-size:1.2em}
-.prose a {color:var(--blue);text-decoration:underline;text-underline-offset:4px}
-.prose blockquote {padding:.15em 1.3em;border-left:4px solid #f0be4d;background:var(--panel);border-radius:0 12px 12px 0}
+.prose a {color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.prose blockquote {padding:.15em 1.3em;border-left:4px solid var(--accent);background:var(--panel);border-radius:0 12px 12px 0}
 .prose blockquote p {margin:.65em 0}
 .prose code {font: .91em/1.75 "Cascadia Code",Consolas,monospace;letter-spacing:0}
 .prose :not(pre)>code {background:var(--wash);border-radius:5px;padding:.15em .3em}
@@ -29,32 +30,31 @@
 /* 代码高亮的暗色值由 Astro 的 Shiki 主题逐段生成。 */
 :root[data-theme=night] .astro-code,:root[data-theme=night] .astro-code span {color:var(--shiki-dark)!important;background-color:var(--shiki-dark-bg)!important}
 .following {padding-top:24px;margin-top:56px;border-top:1px solid var(--line);font-size:18px;font-weight:600;gap:20px}
-.following img {border-radius:10px;object-fit:cover}
+.following img {object-fit:contain}
 .following small {display:block;color:var(--muted);font-weight:400;margin-bottom:8px}
 .following .icon {margin-left:auto}
 .year {display:grid;grid-template-columns:130px 1fr;align-items:baseline;margin-top:36px}
-.year h2 {font:700 32px/1.5 IsleLetter,cursive;color:var(--blue)}
+.year h2 {font:italic 32px/1.5 Georgia,serif;color:var(--accent)}
 .archive-samples {margin-top:-18px;color:var(--muted)}
 .archive-row {display:grid;grid-template-columns:50px auto 1fr auto auto;align-items:center;gap:24px;padding-block:16px;font-size:18px;font-weight:600}
-.archive-row img {object-fit:cover;border-radius:10px}
+.archive-row img {object-fit:contain}
 .archive-row time,.archive-row small {color:var(--muted);font-size:14px;font-weight:400}
 .archive-row span:not(.icon) {overflow-wrap:anywhere}
 .archive-row .icon {transition:transform .28s}
 .archive-row:hover .icon {transform:translate(3px,-3px)}
 .about {max-width:1060px;display:grid;grid-template-columns:42% 1fr;align-items:center;gap:7%}
-.portrait {background:center bottom/cover url('/art/cliff-day.webp');aspect-ratio:4/5;border-radius:50% 50% 18px 18px}
-:root[data-theme=night] .portrait {background-image:url('/art/cliff-night.webp')}
+.portrait {width:100%;height:auto;object-fit:contain}
 .about .prose {margin:0;font-size:17px}
 .about h1 {margin-bottom:18px}
+.about [lang=en] {font-family:Georgia,serif;white-space:nowrap}
 .prose .sample-note {font-size:14px;color:var(--muted)}
 .github {padding:12px 18px;width:fit-content;border-radius:30px;background:var(--wash);font-weight:600;margin-top:24px}
 .lost {text-align:center}
-.lost img {margin:0 auto 30px;border-radius:18px;height:auto}
+.lost img {margin:0 auto 22px;height:auto}
 @media(max-width:767px){
   .page {margin-top:30px}
   .reading {margin-top:12px}
   .reading-bar {margin-bottom:24px}
-  .note-art img {aspect-ratio:1.58}
   .prose {margin-top:24px;font-size:17px}
   .prose pre {font-size:14px}
   .following {font-size:16px;gap:12px}
@@ -66,5 +66,5 @@
   .archive-row img {width:58px;height:50px}
   .archive-row small {display:none}
   .about {display:flex;flex-direction:column-reverse;gap:40px}
-  .portrait {width:100%;aspect-ratio:1.5;border-radius:18px}
+  .portrait {width:min(80%,305px)}
 }

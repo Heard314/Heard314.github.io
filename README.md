@@ -1,4 +1,4 @@
-# 风屿手记
+# Exile‘s Echo
 
 [打开网站](https://heard314.github.io/) · [新建手记](https://github.com/Heard314/Heard314.github.io/new/main/posts?filename=my-note.md&value=---%0Atitle%3A%20%22%E5%86%99%E4%B8%8B%E8%BF%99%E7%AF%87%E6%89%8B%E8%AE%B0%E7%9A%84%E6%A0%87%E9%A2%98%22%0Adate%3A%202026-12-26%0Acategory%3A%20%E5%AD%A6%E4%B9%A0%0Asummary%3A%20%22%E7%94%A8%E4%B8%80%E5%8F%A5%E8%AF%9D%E4%BB%8B%E7%BB%8D%E8%BF%99%E7%AF%87%E6%89%8B%E8%AE%B0%E3%80%82%22%0A---%0A%0A%E4%BB%8E%E8%BF%99%E9%87%8C%E5%BC%80%E5%A7%8B%E5%86%99%E6%AD%A3%E6%96%87%E3%80%82%0A) · [编辑已有文章](https://github.com/Heard314/Heard314.github.io/tree/main/posts)
 
@@ -25,10 +25,12 @@ summary: "记下表头里的一个隐藏字符，以及定位它的过程。"
 
 ## 封面和正文插图
 
-省略 `cover` 时，网站会按分类选择封面。想用自己的图，可以将图片放在 [public/art](https://github.com/Heard314/Heard314.github.io/tree/main/public/art)，在文章头部添加 `cover: /art/my-photo.webp`。封面选横图，主体尽量靠近中央。正文插图可以写成 `![傍晚的海岸](/art/my-photo.webp)`。
+省略 `cover` 时，网站会按分类选择封面。想用自己的图，可以将图片放在 [public/art](https://github.com/Heard314/Heard314.github.io/tree/main/public/art)，在文章头部添加 `cover: /art/my-photo.webp`。目录会等比显示整幅图。想和小鹿扉页搭配，可以用透明背景的手绘插画。正文插图可以写成 `![傍晚的海岸](/art/my-photo.webp)`。
 
 ## 本地预览
 
 使用 Node.js 22.19 或同系列更新版本。在仓库根目录运行 `npm ci`，再运行 `npm run dev`。发布前用 `npm run verify` 检查类型、构建页面并测试文章入口和资源链接。静态输出目录为 `dist/`。
 
-文章放在 `posts/`。站名、分类和默认封面集中在 `src/models/journal.ts`，自我介绍在 `src/pages/about.astro`。页眉和标题使用 Kalam 与马善政的本地字体子集，更换文字时可重新提取目标字符。Phosphor 图标及字体的许可文件随站点保存在 `public/fonts/`。
+文章放在 `posts/`。站名、分类和默认封面集中在 `src/models/journal.ts`，自我介绍在 `src/pages/about.astro`。扉页和目录的插画在 `public/art/` 里。
+
+站名用手写字标。每次发布时，`src/pages/fonts/garden-brush.woff2.js` 会从马善政字体中提取导航和手记标题用到的字，原字体缺少的字会用系统字体补齐。Phosphor 图标和字体的许可文件在 `public/fonts/`。

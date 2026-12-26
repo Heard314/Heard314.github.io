@@ -3,7 +3,7 @@ title: 在树荫下的旧书店躲了一场雨
 date: 2026-11-16
 category: 生活
 summary: 翻开一本旧地图册，里面夹着一张画了路线的收据。
-cover: /art/bookstore.webp
+cover: /art/hare.webp
 sample: true
 ---
 
